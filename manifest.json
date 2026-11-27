@@ -1,0 +1,42 @@
+{
+  "name": "Live Journey — Transmissão & Viagens",
+  "short_name": "Live Journey",
+  "description": "Aplicativo mobile para viajantes, criadores de conteúdo e transmissões ao vivo em viagens e automóveis.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#0a0f1d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["travel", "navigation", "video", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Câmera & Live",
+      "short_name": "Live",
+      "description": "Abrir transmissão ao vivo e gravação",
+      "url": "./index.html?tab=camera",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "Modo Carro HUD",
+      "short_name": "Modo Carro",
+      "description": "Painel velocímetro e navegação veicular",
+      "url": "./index.html?tab=car",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "192x192" }]
+    },
+    {
+      "name": "OBS Overlay",
+      "short_name": "OBS Overlay",
+      "description": "Overlay transparente para OBS e PRISM",
+      "url": "./overlay.html",
+      "icons": [{ "src": "./icons/icon.svg", "sizes": "192x192" }]
+    }
+  ]
+}

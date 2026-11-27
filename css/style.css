@@ -1,0 +1,1138 @@
+/* ============================================================
+   LIVE JOURNEY — SISTEMA DE ESTILOS PROFISSIONAL HUD & MOBILE
+   Paleta: Dark Glassmorphism, Cyber-Travel, HUD Automotivo
+   ============================================================ */
+
+:root {
+  --bg-deep: #060913;
+  --bg-card: rgba(14, 23, 38, 0.75);
+  --bg-card-border: rgba(255, 255, 255, 0.08);
+  --bg-hud: rgba(6, 10, 20, 0.88);
+
+  --accent-cyan: #00f2fe;
+  --accent-blue: #4facfe;
+  --accent-purple: #7928ca;
+  --accent-pink: #ff007f;
+  --accent-red: #ff0055;
+  --accent-green: #00e676;
+  --accent-amber: #f59e0b;
+
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-hud: 'Orbitron', monospace, sans-serif;
+
+  --shadow-neon: 0 0 15px rgba(0, 242, 254, 0.35);
+  --shadow-red: 0 0 15px rgba(255, 0, 85, 0.45);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* Scrollbar estilizada */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 242, 254, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-cyan);
+}
+
+/* HEADER GLOBAL */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(10, 15, 29, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bg-card-border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+}
+
+.brand-text-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-family: var(--font-hud);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 0, 85, 0.18);
+  border: 1px solid var(--accent-red);
+  color: #ff3377;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  width: fit-content;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent-red);
+  border-radius: 50%;
+  animation: pulse 1.4s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.4); opacity: 1; box-shadow: var(--shadow-red); }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+/* CHIPS DE TELEMETRIA NO TOPO */
+.header-telemetry-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.header-telemetry-chips::-webkit-scrollbar { display: none; }
+
+.tele-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--bg-card-border);
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tele-chip strong {
+  color: var(--text-main);
+  font-family: var(--font-hud);
+}
+
+.tele-chip.speed {
+  border-color: rgba(0, 242, 254, 0.3);
+  color: var(--accent-cyan);
+}
+
+.tele-chip.weather {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* BOTÕES GERAIS */
+.btn-header-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #00f2fe, #4facfe);
+  color: #060913;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+  transition: all 0.2s;
+}
+.btn-header-install:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 18px rgba(0, 242, 254, 0.6);
+}
+
+.btn-icon {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--bg-card-border);
+  color: var(--text-main);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-icon:hover {
+  background: rgba(0, 242, 254, 0.15);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+/* NAVEGAÇÃO PRINCIPAL (BOTTOM / TAB BAR) */
+.main-nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(10, 15, 29, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--bg-card-border);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 4px;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 10px;
+  transition: all 0.2s;
+  min-width: 52px;
+}
+
+.nav-btn i {
+  font-size: 1.15rem;
+  transition: transform 0.2s;
+}
+
+.nav-btn.active {
+  color: var(--accent-cyan);
+  background: rgba(0, 242, 254, 0.08);
+}
+
+.nav-btn.active i {
+  transform: translateY(-2px);
+  text-shadow: var(--shadow-neon);
+}
+
+.nav-btn.special-car {
+  color: #ff9900;
+}
+.nav-btn.special-car.active {
+  color: #ffaa00;
+  background: rgba(255, 153, 0, 0.12);
+}
+
+/* ÁREA PRINCIPAL DE CONTEÚDO */
+.app-main {
+  flex: 1;
+  padding-bottom: 74px; /* Espaço para a barra inferior */
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-content {
+  display: none;
+  width: 100%;
+  flex: 1;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* PAINÉIS GLASSMORPHISM */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   1. ABA CÂMERA & LIVE
+   ============================================================ */
+.camera-view-container {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 130px);
+  background: #000000;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#cameraPreview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#cameraOverlayCanvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* HUD SOBRE A CÂMERA */
+.camera-hud-top {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.rec-indicator-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 1px solid rgba(255, 0, 85, 0.5);
+  padding: 6px 12px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-red);
+  border-radius: 50%;
+  animation: pulse 1s infinite;
+}
+
+.rec-timer {
+  font-family: var(--font-hud);
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+.cam-telemetry-pill {
+  background: rgba(6, 10, 20, 0.85);
+  border: 1px solid rgba(0, 242, 254, 0.4);
+  padding: 6px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  color: var(--accent-cyan);
+}
+
+/* PIX SOBRE O VÍDEO (REQUISITO FUNDAMENTAL) */
+.pix-hud-overlay {
+  position: absolute;
+  background: rgba(10, 15, 29, 0.92);
+  border: 2px solid var(--accent-cyan);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 0 25px rgba(0, 242, 254, 0.4);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 200;
+  transition: all 0.3s;
+}
+
+.pix-hud-overlay.pos-top-right { top: 60px; right: 14px; }
+.pix-hud-overlay.pos-top-left { top: 60px; left: 14px; }
+.pix-hud-overlay.pos-bottom-right { bottom: 120px; right: 14px; }
+.pix-hud-overlay.pos-bottom-left { bottom: 120px; left: 14px; }
+
+.pix-overlay-header {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  letter-spacing: 1px;
+}
+
+#cameraPixCanvas {
+  border-radius: 8px;
+  background: #ffffff;
+  display: block;
+}
+
+.pix-key-pill {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* CONTROLES FLUTUANTES DA CÂMERA */
+.camera-controls-bottom {
+  position: absolute;
+  bottom: 16px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 300;
+  padding: 0 20px;
+}
+
+.btn-cam-action {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(14, 23, 38, 0.85);
+  border: 1px solid var(--bg-card-border);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s;
+}
+.btn-cam-action:hover {
+  background: rgba(0, 242, 254, 0.2);
+  border-color: var(--accent-cyan);
+  transform: scale(1.06);
+}
+
+.btn-cam-record {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff0055, #ff007f);
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  font-size: 1.6rem;
+  box-shadow: 0 0 25px rgba(255, 0, 85, 0.6);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.btn-cam-record:hover {
+  transform: scale(1.08);
+}
+.btn-cam-record.recording {
+  background: #ff0000;
+  animation: pulse 1s infinite;
+}
+
+/* ============================================================
+   2. ABA LIVE JOURNEY (MAPA & GPS)
+   ============================================================ */
+.journey-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.map-card-wrapper {
+  position: relative;
+  height: 380px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--bg-card-border);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+#journeyMap {
+  width: 100%;
+  height: 100%;
+  background: #0d131f;
+}
+
+#journeyMap .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+}
+
+/* Marcador estilizado do carro no mapa */
+.custom-car-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marker-car-core {
+  width: 26px;
+  height: 26px;
+  background: var(--accent-cyan);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #060913;
+  font-size: 0.75rem;
+  box-shadow: 0 0 14px var(--accent-cyan);
+  transition: transform 0.3s;
+}
+
+.marker-pulse-ring {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--accent-cyan);
+  border-radius: 50%;
+  animation: mapPulse 1.8s infinite;
+}
+
+@keyframes mapPulse {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.map-floating-overlay {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 500;
+  background: rgba(10, 15, 29, 0.88);
+  border: 1px solid var(--bg-card-border);
+  padding: 8px 14px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+
+/* CARDS DE ESTATÍSTICAS DA JORNADA */
+.stats-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .stats-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.stat-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.stat-val {
+  font-family: var(--font-hud);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.stat-val.cyan { color: var(--accent-cyan); text-shadow: var(--shadow-neon); }
+.stat-val.purple { color: #b784ff; }
+.stat-val.green { color: var(--accent-green); }
+
+.city-pill {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--bg-card-border);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+
+/* ============================================================
+   3. ABA MODO CARRO (HUD AUTOMOTIVO)
+   ============================================================ */
+.car-hud-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: radial-gradient(circle at top center, #0e1933 0%, #060913 70%);
+  min-height: calc(100vh - 120px);
+  transition: transform 0.3s;
+}
+
+.car-hud-container.mirrored {
+  transform: scaleX(-1); /* Espelha tela para refletir no para-brisa à noite! */
+}
+
+.hud-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.car-speed-limiter-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 0, 85, 0.2);
+  border: 2px solid var(--accent-red);
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: #ff3377;
+  font-weight: 800;
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  animation: pulse 0.8s infinite;
+}
+
+/* MOSTRADOR CENTRAL GIGANTE DE VELOCIDADE */
+.hud-speedometer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 10px;
+  position: relative;
+}
+
+.hud-speed-number {
+  font-family: var(--font-hud);
+  font-size: 5.5rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 0 30px rgba(0, 242, 254, 0.5);
+  transition: color 0.2s;
+}
+
+.hud-speed-number.speed-warning {
+  color: var(--accent-red);
+  text-shadow: 0 0 35px rgba(255, 0, 85, 0.8);
+}
+
+.hud-speed-unit {
+  font-family: var(--font-hud);
+  font-size: 1.1rem;
+  color: var(--accent-cyan);
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.hud-speed-progress-track {
+  width: 80%;
+  max-width: 320px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.hud-speed-progress-bar {
+  height: 100%;
+  width: 40%;
+  background: linear-gradient(90deg, #00f2fe, #7928ca, #ff0055);
+  border-radius: 10px;
+  transition: width 0.3s;
+}
+
+/* BÚSSOLA & SENSOR INSTRUMENTAL */
+.hud-instruments-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.instrument-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 8px;
+}
+
+.compass-visual {
+  width: 44px;
+  height: 44px;
+  border: 2px dashed rgba(0, 242, 254, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.compass-arrow {
+  color: var(--accent-cyan);
+  font-size: 1.2rem;
+  transition: transform 0.2s;
+}
+
+/* ============================================================
+   4. ABA DASHBOARD YOUTUBE & STREAMING
+   ============================================================ */
+.dashboard-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.yt-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .yt-hero-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.yt-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.yt-stat-box .val {
+  font-family: var(--font-hud);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.chart-wrapper {
+  height: 220px;
+  width: 100%;
+}
+
+/* LIVE CHAT FEED */
+.chat-feed-box {
+  display: flex;
+  flex-direction: column;
+  height: 280px;
+}
+
+.chat-messages-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.chat-msg {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.chat-msg .time {
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  margin-right: 6px;
+}
+
+.chat-msg .user {
+  font-weight: 700;
+  color: var(--accent-cyan);
+  margin-right: 6px;
+}
+.chat-msg .user.vip { color: #ff007f; }
+
+.chat-msg.superchat {
+  background: linear-gradient(135deg, rgba(255, 170, 0, 0.18), rgba(255, 0, 85, 0.18));
+  border: 1px solid #ffaa00;
+}
+
+.sc-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 0.78rem;
+}
+.sc-badge {
+  background: #ffaa00;
+  color: #000;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   5. ABA DASHBOARD HUB & WIDGETS
+   ============================================================ */
+.hub-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hub-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 768px) {
+  .hub-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hub-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hub-card-icon {
+  font-size: 1.6rem;
+}
+
+.hub-card-title-group h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.hub-card-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-muted);
+}
+.hub-card-badge.iframe { background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); }
+.hub-card-badge.internal { background: rgba(121, 40, 202, 0.2); color: #d8b4fe; }
+
+.hub-card-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* ============================================================
+   6. ABA GRAVAÇÕES OFFLINE
+   ============================================================ */
+.gallery-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .video-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.video-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.video-date {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.video-badge {
+  background: rgba(0, 230, 118, 0.15);
+  border: 1px solid var(--accent-green);
+  color: var(--accent-green);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.video-card-meta {
+  display: flex;
+  gap: 14px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.video-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* BOTÕES DE AÇÃO */
+.btn-action {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+
+.btn-action.primary {
+  background: linear-gradient(135deg, #00f2fe, #4facfe);
+  color: #060913;
+}
+.btn-action.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-neon);
+}
+
+.btn-action.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--bg-card-border);
+  color: #fff;
+}
+.btn-action.secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.delete-btn {
+  color: #ff4d6d;
+}
+.delete-btn:hover {
+  background: rgba(255, 0, 85, 0.2);
+  border-color: var(--accent-red);
+  color: #fff;
+}
+
+/* ============================================================
+   7. ABA CONFIGURAÇÕES & OBS
+   ============================================================ */
+.settings-container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-input {
+  background: rgba(6, 10, 20, 0.8);
+  border: 1px solid var(--bg-card-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.25);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.obs-link-box {
+  display: flex;
+  gap: 8px;
+}
+.obs-link-box input {
+  flex: 1;
+}
+
+/* MODAL GERAL */
+.custom-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(10px);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.custom-modal.active {
+  display: flex;
+}
+
+.modal-content-card {
+  background: var(--bg-deep);
+  border: 1px solid var(--accent-cyan);
+  box-shadow: 0 0 35px rgba(0, 242, 254, 0.3);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--bg-card-border);
+}
+
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.hub-iframe {
+  width: 100%;
+  height: 500px;
+  border: none;
+  border-radius: 12px;
+}
+
+/* ANIMAÇÕES */
+.animate-fade {
+  animation: fadeIn 0.3s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  gap: 10px;
+  color: var(--text-dim);
+}
+.empty-state i {
+  font-size: 3rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}

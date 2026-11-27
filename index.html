@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Live Journey — Transmissão & Viagens</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0a0f1d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Live Journey">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+
+  <!-- Tipografia: Inter & Orbitron (HUD Automotivo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet CSS (Mapas) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- Estilos Customizados do Live Journey -->
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+  <!-- ============================================================
+       CABECALHO GLOBAL DO LIVE JOURNEY
+       ============================================================ -->
+  <header class="app-header">
+    <div class="brand-section">
+      <img src="./icons/icon.svg" alt="Live Journey" class="brand-logo-img">
+      <div class="brand-text-group">
+        <span class="brand-title">LIVE JOURNEY</span>
+        <div class="live-badge">
+          <span class="pulse-dot"></span>
+          <span>ON AIR</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chips Rápidos de Telemetria no Topo -->
+    <div class="header-telemetry-chips">
+      <div class="tele-chip speed">
+        <i class="fas fa-gauge-high"></i>
+        <strong id="headerSpeed">0 km/h</strong>
+      </div>
+      <div class="tele-chip" onclick="TelemetryManager.startTracking()" style="cursor: pointer;" title="Clique para atualizar ou permitir localização">
+        <i class="fas fa-location-dot"></i>
+        <span id="headerCity">Localizando...</span>
+      </div>
+      <div class="tele-chip">
+        <i class="fas fa-road"></i>
+        <span id="headerDistance">0.0 km</span>
+      </div>
+      <div class="tele-chip weather">
+        <span id="headerWeatherIcon">🌤️</span>
+        <strong id="headerWeatherTemp">24°C</strong>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="installAppBtn" class="btn-header-install" onclick="App.triggerInstallApp()" title="Instalar Aplicativo">
+        <i class="fas fa-download"></i>
+        <span>Instalar App</span>
+      </button>
+      <button class="btn-icon" onclick="App.switchTab('car')" title="Abrir Modo Carro HUD">
+        <i class="fas fa-car"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       CONTEÚDO PRINCIPAL (ABAS DE NAVEGAÇÃO)
+       ============================================================ -->
+  <main class="app-main">
+
+    <!-- 1. ABA CÂMERA & TRANSMISSÃO AO VIVO -->
+    <section id="tab-camera" class="tab-content active">
+      <div class="camera-view-container">
+        <video id="cameraPreview" autoplay playsinline muted></video>
+        <canvas id="cameraOverlayCanvas"></canvas>
+
+        <!-- HUD Superior da Câmera -->
+        <div class="camera-hud-top">
+          <div class="rec-indicator-group">
+            <span class="rec-dot"></span>
+            <span class="rec-timer" id="recordTimer">00:00</span>
+          </div>
+
+          <div class="cam-telemetry-pill">
+            <i class="fas fa-gauge-high"></i>
+            <span id="camSpeedValue">0</span> km/h
+            <span style="opacity: 0.4;">|</span>
+            <span id="camLocationText">São Paulo • Rodovia</span>
+            <span style="opacity: 0.4;">|</span>
+            <span id="camAltitudeValue">760m</span>
+          </div>
+
+          <div class="cam-telemetry-pill" id="camWeatherBadge">
+            🌤️ 24°C
+          </div>
+        </div>
+
+        <!-- OVERLAY PIX DINÂMICO SOBRE O VÍDEO (REQUISITO DA ESPECIFICAÇÃO) -->
+        <div id="cameraPixOverlay" class="pix-hud-overlay pos-top-right">
+          <div class="pix-overlay-header">
+            <i class="fa-brands fa-pix"></i>
+            <span>APOIE A VIAGEM</span>
+          </div>
+          <canvas id="cameraPixCanvas" width="140" height="140"></canvas>
+          <div class="pix-key-pill" id="cameraPixKeyText" title="Clique para copiar código Copia e Cola" onclick="App.copyPixPayload()">
+            contato.livejourney@gmail.com
+          </div>
+        </div>
+
+        <!-- Controles Inferiores de Câmera e Gravação Offline -->
+        <div class="camera-controls-bottom">
+          <button class="btn-cam-action" onclick="CameraManager.toggleCameraFlip()" title="Alternar Câmera (Estrada / Piloto)">
+            <i class="fas fa-camera-rotate"></i>
+          </button>
+
+          <button id="mainRecordBtn" class="btn-cam-record" onclick="toggleMainRecording()" title="Gravar Vídeo Offline / Transmitir">
+            <i class="fas fa-circle" id="recordBtnIcon"></i>
+          </button>
+
+          <button class="btn-cam-action" onclick="CameraManager.toggleAudio()" title="Silenciar / Ativar Microfone">
+            <i class="fas fa-microphone" id="micBtnIcon"></i>
+          </button>
+
+          <button class="btn-cam-action" onclick="App.addQuickWaypoint()" title="Marcar Parada / Ponto Turístico na Estrada">
+            <i class="fas fa-map-pin"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABA LIVE JOURNEY (MAPA, GPS & TELEMETRIA) -->
+    <section id="tab-journey" class="tab-content">
+      <div class="journey-container">
+        
+        <!-- Cartão de Mapa Interativo -->
+        <div class="map-card-wrapper">
+          <div id="journeyMap"></div>
+          <div class="map-floating-overlay">
+            <button id="toggleSimBtn" class="btn-action primary" onclick="App.toggleSimulationMode()">
+              <i class="fas fa-satellite-dish"></i> GPS Real Ativo
+            </button>
+            <span class="tele-chip"><i class="fas fa-satellite"></i> GPS Online</span>
+          </div>
+        </div>
+
+        <!-- Métricas Rápidas da Rota -->
+        <div class="stats-grid-4">
+          <div class="glass-panel stat-metric-card">
+            <span class="stat-label">Distância Percorrida</span>
+            <span class="stat-val cyan" id="journeyDistance">0.0 km</span>
+          </div>
+          <div class="glass-panel stat-metric-card">
+            <span class="stat-label">Velocidade Média</span>
+            <span class="stat-val" id="journeyAvgSpeed">0 km/h</span>
+          </div>
+          <div class="glass-panel stat-metric-card">
+            <span class="stat-label">Velocidade Máxima</span>
+            <span class="stat-val purple" id="journeyMaxSpeed">0 km/h</span>
+          </div>
+          <div class="glass-panel stat-metric-card">
+            <span class="stat-label">Cidades Visitadas</span>
+            <span class="stat-val green" id="journeyCitiesCount">1</span>
+          </div>
+        </div>
+
+        <!-- Lista de Cidades e Paradas Percorridas -->
+        <div class="glass-panel">
+          <h4 style="margin-bottom: 10px; font-size: 0.9rem; color: var(--text-muted);">
+            <i class="fas fa-map-marked-alt"></i> CIDADES PERCORRIDAS NA EXPEDIÇÃO
+          </h4>
+          <div id="journeyCitiesList">
+            <span class="city-pill">📍 São Paulo</span>
+          </div>
+        </div>
+
+        <!-- Gráfico de Velocidade e Altitude em Tempo Real -->
+        <div class="glass-panel">
+          <h4 style="margin-bottom: 10px; font-size: 0.9rem; color: var(--text-muted);">
+            <i class="fas fa-chart-line"></i> TELEMETRIA DE VELOCIDADE (KM/H)
+          </h4>
+          <div class="chart-wrapper">
+            <canvas id="speedTelemetryChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABA MODO CARRO (HUD AUTOMOTIVO PARA VIAGENS) -->
+    <section id="tab-car" class="tab-content">
+      <div class="car-hud-container" id="carHudContainer">
+        
+        <div class="hud-top-bar">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="btn-action secondary" onclick="App.toggleHudMirror()" title="Espelhar tela para reflexo no para-brisa à noite">
+              <i class="fas fa-arrows-left-right"></i> Modo Reflexo (HUD)
+            </button>
+            <button class="btn-action primary" onclick="App.addQuickWaypoint()">
+              <i class="fas fa-gas-pump"></i> Marcar Ponto
+            </button>
+          </div>
+
+          <div class="car-speed-limiter-badge" id="carSpeedAlertBadge" style="display: none;">
+            <i class="fas fa-triangle-exclamation"></i>
+            <span>EXCESSO DE VELOCIDADE!</span>
+          </div>
+        </div>
+
+        <!-- Velocímetro Central Gigante -->
+        <div class="hud-speedometer-block">
+          <span class="hud-speed-number" id="carBigSpeed">0</span>
+          <span class="hud-speed-unit">KM / H</span>
+          <div class="hud-speed-progress-track">
+            <div class="hud-speed-progress-bar" id="carSpeedBar"></div>
+          </div>
+        </div>
+
+        <!-- Instrumentos e Sensores do Carro -->
+        <div class="hud-instruments-grid">
+          <div class="glass-panel instrument-box">
+            <div class="compass-visual">
+              <i class="fas fa-location-arrow compass-arrow" id="carCompassArrow"></i>
+            </div>
+            <span class="stat-label">Bússola</span>
+            <strong style="font-family: var(--font-hud); font-size: 1.1rem;" id="carHeadingDeg">0°</strong>
+            <span style="font-size: 0.75rem; color: var(--text-dim);" id="carHeadingDir">N</span>
+          </div>
+
+          <div class="glass-panel instrument-box">
+            <i class="fas fa-mountain" style="font-size: 1.5rem; color: var(--accent-cyan); margin-bottom: 6px;"></i>
+            <span class="stat-label">Altitude</span>
+            <strong style="font-family: var(--font-hud); font-size: 1.1rem;" id="carAltitude">760m</strong>
+            <span style="font-size: 0.75rem; color: var(--text-dim);">Nível do Mar</span>
+          </div>
+
+          <div class="glass-panel instrument-box">
+            <i class="fas fa-road" style="font-size: 1.5rem; color: var(--accent-purple); margin-bottom: 6px;"></i>
+            <span class="stat-label">Odômetro</span>
+            <strong style="font-family: var(--font-hud); font-size: 1.1rem;" id="carOdometer">0.0 km</strong>
+            <span style="font-size: 0.75rem; color: var(--text-dim);">Nesta Viagem</span>
+          </div>
+        </div>
+
+        <!-- Faixa Inferior de Informações da Rodovia & Clima -->
+        <div class="glass-panel" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;">
+          <div>
+            <span class="stat-label">Localização Atual</span>
+            <h4 id="carCityRoad" style="font-size: 1.1rem; color: #fff; margin-top: 2px;">São Paulo • Av. Paulista</h4>
+          </div>
+          <div style="text-align: right;">
+            <span class="stat-label">Clima na Rodovia</span>
+            <h4 style="font-size: 1.1rem; color: var(--accent-cyan); margin-top: 2px;" id="carWeatherTemp">24°C</h4>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="carWeatherDesc">☀️ Céu Limpo</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 4. ABA DASHBOARD YOUTUBE & ESTATÍSTICAS -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="dashboard-container">
+
+        <!-- Conexão da Conta YouTube -->
+        <div class="glass-panel" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="fab fa-youtube" style="font-size: 1.8rem; color: var(--accent-red);"></i>
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 800;">CONEXÃO YOUTUBE LIVE</h3>
+                <span id="ytConnectionStatus" style="font-size: 0.78rem; color: var(--text-muted);">Pronto para conectar — Entre com sua conta Google/YouTube</span>
+              </div>
+            </div>
+            <button id="ytConnectToggleBtn" class="btn-action primary" onclick="YouTubeManager.toggleConnectModal()">
+              <i class="fas fa-plug"></i> Conectar Canal
+            </button>
+          </div>
+
+          <div id="ytConnectForm" style="display: none; border-top: 1px solid var(--bg-card-border); padding-top: 12px;">
+            <div class="form-group">
+              <label>Google OAuth Client ID (para Login Real com YouTube)</label>
+              <input type="text" id="ytClientIdInput" class="form-input" placeholder="ex: 123456789-abc.apps.googleusercontent.com">
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+              <button class="btn-action primary" style="background: #ff0055; color: #fff;" onclick="YouTubeManager.loginWithGoogle()">
+                <i class="fab fa-google"></i> Entrar com Google / YouTube
+              </button>
+              <button id="ytLogoutBtn" class="btn-action secondary" style="display: none;" onclick="YouTubeManager.logout()">
+                <i class="fas fa-right-from-bracket"></i> Sair da Conta
+              </button>
+            </div>
+
+            <div style="border-top: 1px dashed var(--bg-card-border); padding-top: 12px;">
+              <span style="font-size: 0.75rem; color: var(--text-dim); display: block; margin-bottom: 8px;">Ou conecte manualmente via @Handle e Chave de Stream:</span>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Canal ou @Handle do YouTube</label>
+                  <input type="text" id="ytChannelInput" class="form-input" placeholder="ex: @MeuCanalDeViagens">
+                </div>
+                <div class="form-group">
+                  <label>ID da Live ou Chave de Transmissão (Opcional)</label>
+                  <input type="password" id="ytStreamKeyInput" class="form-input" placeholder="Cole sua Stream Key ou Video ID">
+                </div>
+              </div>
+              <button class="btn-action secondary" onclick="YouTubeManager.connectAccount()">
+                <i class="fas fa-check"></i> Salvar Conexão Manual
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="yt-hero-stats">
+          <div class="glass-panel yt-stat-box">
+            <span class="stat-label">Espectadores Ao Vivo</span>
+            <span class="val" style="color: var(--accent-red);" id="ytViewersCount">148</span>
+          </div>
+          <div class="glass-panel yt-stat-box">
+            <span class="stat-label">Visualizações Totais</span>
+            <span class="val" id="ytTotalViews">3.820</span>
+          </div>
+          <div class="glass-panel yt-stat-box">
+            <span class="stat-label">Curtidas</span>
+            <span class="val" style="color: var(--accent-cyan);" id="ytLikesCount">412</span>
+          </div>
+          <div class="glass-panel yt-stat-box">
+            <span class="stat-label">Bitrate de Transmissão</span>
+            <span class="val" style="color: var(--accent-green);" id="ytBitrate">4500 Kbps</span>
+          </div>
+        </div>
+
+        <!-- Gráfico de Performance da Live -->
+        <div class="glass-panel">
+          <h4 style="margin-bottom: 12px; font-size: 0.9rem; color: var(--text-muted);">
+            <i class="fab fa-youtube" style="color: var(--accent-red);"></i> RETENÇÃO E AUDIÊNCIA AO VIVO
+          </h4>
+          <div class="chart-wrapper">
+            <canvas id="audienceChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Chat ao Vivo Interativo com Mensagens e SuperChats -->
+        <div class="glass-panel chat-feed-box">
+          <h4 style="margin-bottom: 8px; font-size: 0.9rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+            <span><i class="fas fa-comments"></i> CHAT DA TRANSMISSÃO</span>
+            <span style="color: var(--accent-green); font-size: 0.75rem;">● Conectado</span>
+          </h4>
+          <div class="chat-messages-list" id="liveChatList">
+            <!-- Mensagens inseridas via YouTubeManager -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. ABA DASHBOARD HUB & WIDGETS -->
+    <section id="tab-hub" class="tab-content">
+      <div class="hub-container">
+        
+        <div class="glass-panel" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="font-size: 1.1rem; font-weight: 800;">DASHBOARD HUB</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Incorpore painéis de streaming, radares climáticos ou dashboards externos.</p>
+          </div>
+          <button class="btn-action primary" onclick="promptAddCustomDashboard()">
+            <i class="fas fa-plus"></i> Adicionar Painel / URL
+          </button>
+        </div>
+
+        <div class="hub-cards-grid" id="hubCardsContainer">
+          <!-- Renderizado dinamicamente por DashboardHubManager -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 6. ABA GRAVAÇÕES OFFLINE & VÍDEOS SALVOS -->
+    <section id="tab-gallery" class="tab-content">
+      <div class="gallery-container">
+        
+        <div class="glass-panel" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h3 style="font-size: 1.1rem; font-weight: 800;">VÍDEOS GRAVADOS OFFLINE</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Grave trechos da viagem mesmo sem sinal de internet e baixe em alta resolução.</p>
+          </div>
+          <button class="btn-action primary" onclick="App.switchTab('camera')">
+            <i class="fas fa-video"></i> Nova Gravação
+          </button>
+        </div>
+
+        <div class="video-grid" id="videoGalleryContainer">
+          <!-- Renderizado dinamicamente por StorageManager -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 7. ABA CONFIGURAÇÕES & OBS OVERLAYS -->
+    <section id="tab-settings" class="tab-content">
+      <div class="settings-container">
+        
+        <!-- Configurações do Pix -->
+        <div class="glass-panel">
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; color: var(--accent-cyan);">
+            <i class="fa-brands fa-pix"></i> CONFIGURAÇÃO DO PIX NA TELA
+          </h3>
+          
+          <div class="form-group">
+            <label>Chave Pix (Email, Telefone, CPF, CNPJ ou Aleatória)</label>
+            <input type="text" id="settingPixKey" class="form-input" placeholder="ex: seuemail@gmail.com ou chave aleatória">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Nome do Titular (Até 25 letras)</label>
+              <input type="text" id="settingPixName" class="form-input" placeholder="ex: VIAJANTE STREAM">
+            </div>
+            <div class="form-group">
+              <label>Cidade (Até 15 letras)</label>
+              <input type="text" id="settingPixCity" class="form-input" placeholder="ex: SAO PAULO">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Valor Sugerido Opcional (R$)</label>
+              <input type="number" id="settingPixAmount" class="form-input" placeholder="ex: 10.00 (Deixe vazio para valor livre)">
+            </div>
+            <div class="form-group">
+              <label>Posição do QR Code no Vídeo</label>
+              <select id="settingPixPosition" class="form-input">
+                <option value="top-right">Canto Superior Direito</option>
+                <option value="top-left">Canto Superior Esquerdo</option>
+                <option value="bottom-right">Canto Inferior Direito</option>
+                <option value="bottom-left">Canto Inferior Esquerdo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="flex-direction: row; align-items: center; gap: 10px; margin-top: 6px;">
+            <input type="checkbox" id="settingPixShow" checked style="width: 18px; height: 18px; accent-color: var(--accent-cyan);">
+            <label for="settingPixShow" style="margin: 0; cursor: pointer; text-transform: none;">Exibir QR Code Pix sobre a câmera e no Overlay de Transmissão</label>
+          </div>
+        </div>
+
+        <!-- Integração OBS Studio & PRISM Live Studio (Browser Source) -->
+        <div class="glass-panel">
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; color: var(--accent-purple);">
+            <i class="fas fa-broadcast-tower"></i> OBS / PRISM BROWSER SOURCE OVERLAY
+          </h3>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+            Use esta URL como <strong>Browser Source (Fonte de Navegador)</strong> no OBS Studio, Streamlabs ou PRISM Studio. O fundo é 100% transparente e a telemetria, clima e QR Code Pix sincronizam em tempo real!
+          </p>
+          <div class="obs-link-box">
+            <input type="text" id="obsBrowserSourceUrl" class="form-input" readonly value="./overlay.html">
+            <button class="btn-action primary" onclick="App.copyObsLink()">
+              <i class="fas fa-copy"></i> Copiar Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Parâmetros de Viagem & Alerta de Velocidade -->
+        <div class="glass-panel">
+          <h3 style="font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; color: #fff;">
+            <i class="fas fa-sliders"></i> PARÂMETROS DA EXPEDIÇÃO
+          </h3>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>Cidade de Origem</label>
+              <input type="text" id="settingOriginCity" class="form-input" placeholder="ex: São Paulo, SP">
+            </div>
+            <div class="form-group">
+              <label>Destino Previsto</label>
+              <input type="text" id="settingDestCity" class="form-input" placeholder="ex: Rio de Janeiro, RJ">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Alerta de Velocidade Máxima na Rodovia (km/h)</label>
+            <input type="number" id="settingSpeedLimit" class="form-input" value="110">
+          </div>
+
+          <button class="btn-action primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 8px;" onclick="App.saveSettingsFromForm()">
+            <i class="fas fa-floppy-disk"></i> Salvar Todas as Configurações
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       BARRA DE NAVEGAÇÃO INFERIOR (ESTILO APP NATIVO MOBILE)
+       ============================================================ -->
+  <nav class="main-nav-bar">
+    <button id="nav-camera" class="nav-btn active" onclick="App.switchTab('camera')">
+      <i class="fas fa-video"></i>
+      <span>Câmera</span>
+    </button>
+    <button id="nav-journey" class="nav-btn" onclick="App.switchTab('journey')">
+      <i class="fas fa-map-location-dot"></i>
+      <span>Jornada</span>
+    </button>
+    <button id="nav-car" class="nav-btn special-car" onclick="App.switchTab('car')">
+      <i class="fas fa-gauge"></i>
+      <span>Modo Carro</span>
+    </button>
+    <button id="nav-dashboard" class="nav-btn" onclick="App.switchTab('dashboard')">
+      <i class="fab fa-youtube"></i>
+      <span>YouTube</span>
+    </button>
+    <button id="nav-hub" class="nav-btn" onclick="App.switchTab('hub')">
+      <i class="fas fa-cubes"></i>
+      <span>Hub</span>
+    </button>
+    <button id="nav-gallery" class="nav-btn" onclick="App.switchTab('gallery')">
+      <i class="fas fa-film"></i>
+      <span>Gravações</span>
+    </button>
+    <button id="nav-settings" class="nav-btn" onclick="App.switchTab('settings')">
+      <i class="fas fa-gear"></i>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       MODAIS (REPRODUTOR DE VÍDEO & VISUALIZADOR DE DASHBOARD)
+       ============================================================ -->
+  <!-- Modal Reprodutor de Vídeos Gravados -->
+  <div id="videoPlayerModal" class="custom-modal">
+    <div class="modal-content-card">
+      <div class="modal-header">
+        <h4><i class="fas fa-play"></i> Reprodução de Gravação Offline</h4>
+        <button class="btn-icon" onclick="App.closeVideoModal()"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="padding: 0; background: #000;">
+        <video id="modalVideoPlayer" controls style="width: 100%; max-height: 70vh;"></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dashboard Hub Viewer -->
+  <div id="hubViewerModal" class="custom-modal">
+    <div class="modal-content-card">
+      <div class="modal-header">
+        <h4 id="hubViewerTitle">Painel Externo</h4>
+        <button class="btn-icon" onclick="DashboardHubManager.closeModal()"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="hubViewerContent"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS EXTERNOS ESSENCIAIS -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js para renderização de QR Code offline -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- MÓDULOS LIVE JOURNEY -->
+  <script src="./js/pix.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/weather.js"></script>
+  <script src="./js/telemetry.js"></script>
+  <script src="./js/camera.js"></script>
+  <script src="./js/youtube.js"></script>
+  <script src="./js/hub.js"></script>
+  <script src="./js/app.js"></script>
+
+  <script>
+    function toggleMainRecording() {
+      const btn = document.getElementById('mainRecordBtn');
+      const icon = document.getElementById('recordBtnIcon');
+      if (!CameraManager.isRecording) {
+        if (CameraManager.startRecording()) {
+          btn.classList.add('recording');
+          icon.className = 'fas fa-stop';
+        }
+      } else {
+        CameraManager.stopRecording();
+        btn.classList.remove('recording');
+        icon.className = 'fas fa-circle';
+      }
+    }
+
+    function promptAddCustomDashboard() {
+      const title = prompt('Nome do Dashboard (ex: Radar Meteorológico, Tráfego da Rodovia):');
+      if (!title) return;
+      const url = prompt('URL do painel (deve começar com https://):');
+      if (url) {
+        DashboardHubManager.addDashboardFromUrl(title, url);
+      }
+    }
+  </script>
+</body>
+</html>
