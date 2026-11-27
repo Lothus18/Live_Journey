@@ -17,15 +17,80 @@ const CameraManager = {
   videoElement: null,
   canvasOverlay: null,
   pixOverlayContainer: null,
+  externalStreamActive: false,
+  selectedDeviceId: null,
 
   async init(videoEl, canvasEl, pixContainerEl) {
     this.videoElement = videoEl;
     this.canvasOverlay = canvasEl;
     this.pixOverlayContainer = pixContainerEl;
+    await this.populateCameraDevices();
     await this.startCamera();
   },
 
-  async startCamera(facingMode = null) {
+  async populateCameraDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter((d) => d.kind === 'videoinput');
+      const selectEl = document.getElementById('cameraDeviceSelect');
+      if (selectEl && videoDevices.length > 0) {
+        selectEl.innerHTML = videoDevices
+          .map((d, idx) => `<option value="${d.deviceId}">${d.label || 'Câmera ' + (idx + 1)}</option>`)
+          .join('');
+      }
+    } catch (e) {
+      console.warn('[Live Journey Câmera] Erro ao listar câmeras:', e);
+    }
+  },
+
+  async switchToDevice(deviceId) {
+    this.selectedDeviceId = deviceId;
+    this.stopExternalStream();
+    return this.startCamera(null, deviceId);
+  },
+
+  useExternalDdpaiStream(url) {
+    if (!url) return;
+    this.externalStreamActive = true;
+    if (this.videoStream) {
+      this.videoStream.getTracks().forEach((t) => t.stop());
+    }
+
+    const imgEl = document.getElementById('ddpaiMjpegPreview');
+    if (this.videoElement) this.videoElement.style.display = 'none';
+
+    if (url.toLowerCase().includes('.mp4') || url.toLowerCase().includes('.m3u8')) {
+      if (imgEl) imgEl.style.display = 'none';
+      if (this.videoElement) {
+        this.videoElement.style.display = 'block';
+        this.videoElement.srcObject = null;
+        this.videoElement.src = url;
+        this.videoElement.play().catch((e) => console.warn('Erro ao reproduzir stream DDPAI:', e));
+      }
+    } else {
+      if (imgEl) {
+        imgEl.style.display = 'block';
+        imgEl.src = url;
+      }
+    }
+    console.log('[Live Journey] Conectado ao stream externo DDPAI:', url);
+  },
+
+  stopExternalStream() {
+    this.externalStreamActive = false;
+    const imgEl = document.getElementById('ddpaiMjpegPreview');
+    if (imgEl) {
+      imgEl.style.display = 'none';
+      imgEl.src = '';
+    }
+    if (this.videoElement) {
+      this.videoElement.style.display = 'block';
+      this.videoElement.src = '';
+    }
+  },
+
+  async startCamera(facingMode = null, deviceId = null) {
     if (facingMode) this.currentFacingMode = facingMode;
 
     if (this.videoStream) {
@@ -33,13 +98,17 @@ const CameraManager = {
     }
 
     try {
+      const videoConstraints = deviceId
+        ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        : {
+            facingMode: { ideal: this.currentFacingMode },
+            width: { ideal: 1920, min: 1280 },
+            height: { ideal: 1080, min: 720 },
+            frameRate: { ideal: 30 }
+          };
+
       const constraints = {
-        video: {
-          facingMode: { ideal: this.currentFacingMode },
-          width: { ideal: 1920, min: 1280 },
-          height: { ideal: 1080, min: 720 },
-          frameRate: { ideal: 30 }
-        },
+        video: videoConstraints,
         audio: true
       };
 

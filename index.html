@@ -84,6 +84,7 @@
     <section id="tab-camera" class="tab-content active">
       <div class="camera-view-container">
         <video id="cameraPreview" autoplay playsinline muted></video>
+        <img id="ddpaiMjpegPreview" alt="DDPAI Mini Pro 2K Stream" style="display: none; width: 100%; height: 100%; object-fit: cover;">
         <canvas id="cameraOverlayCanvas"></canvas>
 
         <!-- HUD Superior da Câmera -->
@@ -135,6 +136,10 @@
 
           <button class="btn-cam-action" onclick="App.addQuickWaypoint()" title="Marcar Parada / Ponto Turístico na Estrada">
             <i class="fas fa-map-pin"></i>
+          </button>
+
+          <button class="btn-cam-action" onclick="promptDdpaiSource()" title="Conectar DDPAI Mini Pro 2K (Wi-Fi / URL / USB)" style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
+            <i class="fas fa-video"></i>
           </button>
         </div>
       </div>
@@ -388,14 +393,20 @@
     <section id="tab-gallery" class="tab-content">
       <div class="gallery-container">
         
-        <div class="glass-panel" style="display: flex; justify-content: space-between; align-items: center;">
+        <div class="glass-panel" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div>
-            <h3 style="font-size: 1.1rem; font-weight: 800;">VÍDEOS GRAVADOS OFFLINE</h3>
-            <p style="font-size: 0.8rem; color: var(--text-muted);">Grave trechos da viagem mesmo sem sinal de internet e baixe em alta resolução.</p>
+            <h3 style="font-size: 1.1rem; font-weight: 800;">VÍDEOS GRAVADOS OFFLINE & DDPAI</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted);">Grave trechos da viagem ou importe vídeos MP4 diretamente da sua DDPAI Mini Pro 2K.</p>
           </div>
-          <button class="btn-action primary" onclick="App.switchTab('camera')">
-            <i class="fas fa-video"></i> Nova Gravação
-          </button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <label class="btn-action secondary" style="cursor: pointer;">
+              <i class="fas fa-file-import"></i> Importar da DDPAI (MP4)
+              <input type="file" accept="video/*,image/*" multiple style="display: none;" onchange="importDdpaiFiles(this.files)">
+            </label>
+            <button class="btn-action primary" onclick="App.switchTab('camera')">
+              <i class="fas fa-video"></i> Nova Gravação
+            </button>
+          </div>
         </div>
 
         <div class="video-grid" id="videoGalleryContainer">
@@ -601,6 +612,35 @@
       if (url) {
         DashboardHubManager.addDashboardFromUrl(title, url);
       }
+    }
+
+    function promptDdpaiSource() {
+      const url = prompt(
+        'Conectar DDPAI Mini Pro 2K:\n\n' +
+        'Digite a URL do stream da câmera Wi-Fi (ex: http://192.168.0.1/live.mjpeg ou URL MP4/HLS)\n' +
+        'ou deixe vazio para voltar à câmera padrão:',
+        'http://192.168.0.1/'
+      );
+      if (url === null) return;
+      if (url.trim() === '') {
+        CameraManager.stopExternalStream();
+        CameraManager.startCamera();
+      } else {
+        CameraManager.useExternalDdpaiStream(url.trim());
+      }
+    }
+
+    async function importDdpaiFiles(files) {
+      if (!files || files.length === 0) return;
+      for (const file of files) {
+        await StorageManager.saveVideo({
+          blob: file,
+          duration: 0,
+          telemetry: { location: { city: 'DDPAI Mini Pro 2K' } }
+        });
+      }
+      App.renderVideoGallery();
+      alert(`✅ ${files.length} arquivo(s) da DDPAI importado(s) para a galeria!`);
     }
   </script>
 </body>
